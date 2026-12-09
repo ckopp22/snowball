@@ -2988,12 +2988,12 @@ function drawWaveType() {
 
 // Level select as a winding path (Candy Crush style): level 1 at the bottom, a dotted trail climbing to the last one
 function drawLevelPath(total, unlocked, start) {
-  const h = btnH(), R = 14, top = 58, bot = 70 + 5 * (h + 8) - h / 2 - 20, wob = [0, 9, 0, -9, 0], half = total / 2, t = performance.now() / 1000;
+  const h = btnH(), R = 11, top = 58, bot = 70 + 5 * (h + 8) - h / 2 - 20, wob = [-16, 16, -16, 16, -16], half = total / 2, t = performance.now() / 1000;
   const pos = n => { const i = n <= half ? n - 1 : total - n, side = n <= half ? -1 : 1;   // up the left side, then back down the right
     return { x: Math.round(CONFIG.W / 2 + side * CONFIG.W * 0.25 + wob[i % 5] * (side < 0 ? 1 : -1)), y: Math.round(bot - i * (bot - top) / (half - 1)) }; };
   for (let n = 1; n < total; n++) {                      // dotted trail between neighbours; gold where already walked
     const p = pos(n), q = pos(n + 1), d = Math.hypot(q.x - p.x, q.y - p.y), c = n < unlocked ? COLORS.gold : COLORS.ice;
-    for (let u = 8; u < d - 8; u += 5) rect(c, p.x + (q.x - p.x) * u / d - 1, p.y + (q.y - p.y) * u / d - 1, 3, 3);
+    for (let u = 6; u < d - 6; u += 3) rect(c, p.x + (q.x - p.x) * u / d - 2, p.y + (q.y - p.y) * u / d - 2, 5, 5);
   }
   for (let n = 1; n <= total; n++) {
     const { x, y } = pos(n), ok = n <= unlocked, next = n === unlocked;
