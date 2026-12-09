@@ -3033,8 +3033,13 @@ function drawLevelPath(total, unlocked, start) {
   const pos = n => { const i = n <= half ? n - 1 : total - n, side = n <= half ? -1 : 1;   // up the left side, then back down the right
     return { x: Math.round(CONFIG.W / 2 + side * CONFIG.W * 0.19 + wob[i % 5] * (side < 0 ? 1 : -1)), y: Math.round(bot - i * (bot - top) / (half - 1)) }; };
   for (let n = 1; n < total; n++) {                      // dotted trail between neighbours; gold where already walked
-    const p = pos(n), q = pos(n + 1), d = Math.hypot(q.x - p.x, q.y - p.y), c = n < unlocked ? COLORS.gold : COLORS.ice;
-    for (let u = 6; u < d - 6; u += 3) rect(c, p.x + (q.x - p.x) * u / d - 1, p.y + (q.y - p.y) * u / d - 1, 3, 3);
+    const p = pos(n), q = pos(n + 1), c = n < unlocked ? COLORS.gold : COLORS.ice, dy = q.y - p.y;   // curved trail: a cubic with vertical tangents at each node (an arch over the top for the crossing)
+    const k = Math.abs(dy) > 4 ? dy * 0.6 : -18, c1 = { x: p.x, y: p.y + k }, c2 = { x: q.x, y: q.y - (Math.abs(dy) > 4 ? k : -k) };
+    const steps = Math.ceil(Math.hypot(q.x - p.x, dy) / 2.5);
+    for (let i = 1; i < steps; i++) {
+      const u = i / steps, v = 1 - u, w0 = v * v * v, w1 = 3 * v * v * u, w2 = 3 * v * u * u, w3 = u * u * u;
+      rect(c, w0 * p.x + w1 * c1.x + w2 * c2.x + w3 * q.x - 1, w0 * p.y + w1 * c1.y + w2 * c2.y + w3 * q.y - 1, 3, 3);
+    }
   }
   for (let n = 1; n <= total; n++) {
     const { x, y } = pos(n), ok = n <= unlocked, next = n === unlocked;
