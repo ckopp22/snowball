@@ -2986,23 +2986,29 @@ function drawWaveType() {
   button('BACK', CONFIG.W / 2, cy, 76, 1, () => setMode('wavesmenu'), COLORS.shadow, 1);
 }
 
-function drawLevels() {
-  drawText5('FORT', CONFIG.W / 2, 30, 3, COLORS.coatBlue, 'center', COLORS.night);
-  const h = btnH();
-  for (let n = 1; n <= CONFIG.storyLevels; n++) {
-    const col = (n - 1) % 2, row = Math.floor((n - 1) / 2), ok = n <= state.storyUnlocked;
-    const cx = CONFIG.W / 2 + (col ? 34 : -34), cy = 70 + row * (h + 8);
-    const next = n === state.storyUnlocked;
-    if (!ok) ctx.globalAlpha = 0.55;
-    button(String(n), cx, cy, 56, 1, ok ? (n === 1 ? startCutscene : () => startStory(n)) : () => {}, ok ? COLORS.hatGreen : COLORS.shadow, 1);
-    ctx.globalAlpha = 1;
-    if (next) {
-      const x = Math.round(cx - 28) - 3, y = Math.round(cy - h / 2) - 3, w = 62, bh = h + 6;
-      rect(COLORS.gold, x, y, w, 2); rect(COLORS.gold, x, y + bh - 2, w, 2);
-      rect(COLORS.gold, x, y, 2, bh); rect(COLORS.gold, x + w - 2, y, 2, bh);
-    }
+// Level select as a winding path (Candy Crush style): level 1 at the bottom, a dotted trail climbing to the last one
+function drawLevelPath(total, unlocked, start) {
+  const h = btnH(), R = 12, top = 64, bot = 70 + 5 * (h + 8) - h / 2 - 22, offs = [-38, 0, 38, 0], t = performance.now() / 1000;
+  const pos = n => ({ x: CONFIG.W / 2 + offs[(n - 1) % 4], y: Math.round(bot - (n - 1) * (bot - top) / (total - 1)) });
+  for (let n = 1; n < total; n++) {                      // dotted trail between neighbours; gold where already walked
+    const p = pos(n), q = pos(n + 1), d = Math.hypot(q.x - p.x, q.y - p.y), c = n < unlocked ? COLORS.gold : COLORS.ice;
+    for (let u = 8; u < d - 8; u += 5) rect(c, p.x + (q.x - p.x) * u / d - 1, p.y + (q.y - p.y) * u / d - 1, 3, 3);
+  }
+  for (let n = 1; n <= total; n++) {
+    const { x, y } = pos(n), ok = n <= unlocked, next = n === unlocked;
+    if (ok) state.buttons.push({ x: x - R, y: y - R + view.ty, w: 2 * R, h: 2 * R, onTap: () => start(n) });
+    const disc = (r, c) => { for (let dy = -r; dy <= r; dy++) { const hw = Math.floor(Math.sqrt(r * r + 0.5 - dy * dy)); rect(c, x - hw, y + dy, 2 * hw + 1, 1); } };
+    if (next) disc(R + 3 + Math.round(Math.sin(t * 5)), COLORS.gold);
+    disc(R + 1, COLORS.night);
+    disc(R, ok ? (next ? COLORS.gold : COLORS.hatGreen) : COLORS.shadow);
+    drawText5(String(n), x, y - 7, 2, ok ? COLORS.night : COLORS.ice, 'center');
   }
   button('BACK', CONFIG.W / 2, 70 + 5 * (h + 8) + 6, 76, 1, () => setMode('title'), COLORS.ice, 1);
+}
+
+function drawLevels() {
+  drawText5('FORT', CONFIG.W / 2, 30, 3, COLORS.coatBlue, 'center', COLORS.night);
+  drawLevelPath(CONFIG.storyLevels, state.storyUnlocked, n => n === 1 ? startCutscene() : startStory(n));
 }
 
 // Level-select pages sit side by side: 0 Fort, 1 Defend, 2 Runner, 3 Home. The boy runs between them.
@@ -3015,20 +3021,7 @@ function startPan(from, to) { state.pan = { t: 0, from, to }; setMode('runpan');
 
 function drawLevelPage(title, unlocked, start) {
   drawText5(title, CONFIG.W / 2, 30, 3, COLORS.coatBlue, 'center', COLORS.night);
-  const h = btnH();
-  for (let n = 1; n <= 10; n++) {
-    const col = (n - 1) % 2, row = Math.floor((n - 1) / 2);
-    const cx = CONFIG.W / 2 + (col ? 34 : -34), cy = 70 + row * (h + 8), ok = n <= unlocked, next = n === unlocked;
-    if (!ok) ctx.globalAlpha = 0.55;
-    button(String(n), cx, cy, 56, 1, ok ? () => start(n) : () => {}, ok ? COLORS.hatGreen : COLORS.shadow, 1);
-    ctx.globalAlpha = 1;
-    if (next) {
-      const x = Math.round(cx - 28) - 3, y = Math.round(cy - h / 2) - 3, w = 62, bh = h + 6;
-      rect(COLORS.gold, x, y, w, 2); rect(COLORS.gold, x, y + bh - 2, w, 2);
-      rect(COLORS.gold, x, y, 2, bh); rect(COLORS.gold, x + w - 2, y, 2, bh);
-    }
-  }
-  button('BACK', CONFIG.W / 2, 70 + 5 * (h + 8) + 6, 76, 1, () => setMode('title'), COLORS.ice, 1);
+  drawLevelPath(10, unlocked, start);
 }
 const drawDefendLevels = () => drawLevelPage('DEFEND', state.defendUnlocked, startDefendLevel);
 const drawRunnerLevels = () => drawLevelPage('RUNNER', state.runnerUnlocked, startRunnerLevel);
