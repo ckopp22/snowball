@@ -2960,7 +2960,6 @@ function drawTitle() {
   drawText5('SNOWBALL', CONFIG.W / 2, 50, 3, COLORS.coatBlue, 'center', COLORS.night);
   const sh = button('STORY', CONFIG.W / 2, 140, 100, 1, () => setMode('levels'), COLORS.hatGreen, 1);
   button('WAVES', CONFIG.W / 2, 140 + sh + 8, 100, 1, () => setMode('wavesmenu'));
-  button('BATTLE', CONFIG.W / 2, 140 + 2 * (sh + 8), 100, 1, () => setMode('battlemenu'), COLORS.red, 1);
   if (installEvent) button('INSTALL', 3 + 43, 3 + Math.ceil(btnH() / 2), 86, 1, promptInstall, COLORS.ice, 1);   // top left
   drawMuteButton(CONFIG.W - 3 - btnH(), 3, true);
 }
