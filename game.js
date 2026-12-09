@@ -108,6 +108,7 @@ const CONFIG = {
     snowmobile: { speedMul: 3, hp: 1, points: 30, fortDamage: 0, radius: 8, halfH: 7, from: 1, weight: 1.5, weightPer: 0.3, weightMax: 3, drives: true },
     // Yeti: not part of the random mix (special); a fixed number of them is slipped into each wave from wave 11
     yeti:    { speedMul: 0.7, hp: 5, points: 100, fortDamage: 4, fortHit: 2.5, radius: 10, halfH: 10, from: 11, weight: 0, weightPer: 0, weightMax: 0, special: true },
+    boss:    { speedMul: 0.5, hp: 15, points: 500, fortDamage: 2, radius: 27, halfH: 30, from: 99, weight: 0, weightPer: 0, weightMax: 0, special: true, throws: true },   // Last Battle final boss: a Yeti 3x the size, 3x the hits, throws snowballs
   },
   fallTime: 0.4,          // s flat on its back
   fadeTime: 0.3,          // s fade-out after the fall
@@ -573,7 +574,7 @@ const state = {
   perks: {},           // owned home perks { id: true }
   ask: null,           // perk id being confirmed
   camX: 0, camY: 0,
-  castleHp: 0, cwT: 0, lastN: 0, guardT: 0, lbWave: 0, lbLeft: 0, lbLimit: 0,   // + Last Battle waves cleared, enemies left in this wave, and how far north the boy may go for now
+  castleHp: 0, cwT: 0, cbT: 0, bossOn: false, lastN: 0, guardT: 0, lbWave: 0, lbLeft: 0, lbLimit: 0,   // + Last Battle waves cleared, enemies left in this wave, and how far north the boy may go for now
      // Last Battle: Castle health, win-sequence clock, spawn counter, guard refill timer
   walkT: 0,
   hurt: 0,             // timer: kid flashes red and bounces when the fort / player is hit
@@ -974,7 +975,7 @@ function startLastBattle() {
   state.story = null;
   state.door.open = true;
   startWave(16);
-  state.castleHp = CONFIG.castleHp; state.cwT = 0; state.lastN = 0; state.guardT = 2; state.spawnTimer = CONFIG.firstSpawnDelay;
+  state.castleHp = CONFIG.castleHp; state.cwT = 0; state.cbT = 0; state.bossOn = false; state.lastN = 0; state.guardT = 2; state.spawnTimer = CONFIG.firstSpawnDelay;
   state.banner = 0; state.lbWave = 0; state.lbLeft = lbWaveSize(0); state.lbLimit = LB_LIM0();
   for (let k = 0; k < CONFIG.castleGuards; k++) addGuard(CONFIG.W - 60 + k * 24, CONFIG.lastTop + 30, k);
 }
@@ -996,6 +997,14 @@ function spawnLastYetis() {            // the chosen badge = number of Yetis tha
   for (let i = 0; i < state.lastSel; i++) { state.yetiLeft = 1; state.toSpawn = 1; spawnBully(); }
 }
 function updateLastBattle(dt) {
+  if (state.cbT > 0) {                                           // Castle down: it sinks (2.6 s of dust), then the boss emerges; beat it to win
+    state.cbT += dt;
+    if (state.cbT < 2.6 && Math.random() < dt * 14) puff(CONFIG.W + rand(-70, 70), CONFIG.lastTop - rand(0, 40), ['#6e7a8a', COLORS.snow]);
+    if (!state.bossOn && state.cbT >= 3) { state.bossOn = true; spawnBully('boss', CONFIG.W, CONFIG.lastTop + 14); state.popup = { text: 'FINAL BOSS!', t: 2.2 }; sfx('wave'); }
+    const boss = state.bullies.find(b => b.type === 'boss');
+    if (state.bossOn && (!boss || boss.state === 'fading' || (boss.state === 'falling' && boss.t > 0.8))) castleDown();
+    return;
+  }
   const guards = state.bullies.filter(b => b.guard && b.state === 'walking').length;
   if (guards >= CONFIG.castleGuards) state.guardT = 2;          // a new one comes out of the Castle 2 s after one is hit
   else if ((state.guardT -= dt) <= 0) { addGuard(CONFIG.W, CONFIG.lastTop + 6, guards); state.guardT = 2; }
@@ -1027,15 +1036,20 @@ function drawLastBarrier() {
   for (let x = 4; x < CONFIG.W * 2; x += 12) { rect(COLORS.shadow, x, y + 1, 9, 4); rect(COLORS.ice, x, y - 1, 9, 3); rect(COLORS.snow, x + 1, y - 2, 7, 2); }
 }
 
-const inCastle = s => Math.abs(s.x - CONFIG.W) <= 76 && s.y >= CONFIG.lastTop - 100 && s.y <= CONFIG.lastTop + 4;
+const inCastle = s => state.cbT <= 0 && Math.abs(s.x - CONFIG.W) <= 76 && s.y >= CONFIG.lastTop - 100 && s.y <= CONFIG.lastTop + 4;
 function hitCastle(s) {
   puff(s.x, s.y, ['#6e7a8a', COLORS.snow]); sfx('clank');
   if (!castleOnScreen(s.owner || 0)) return;       // shots from out of sight just bounce off
   pl(s.owner || 0).score += 25;
   if (--state.castleHp > 0) return;
+  state.castleHp = 0; state.cbT = 0.001; state.bossOn = false; state.snowballs = [];   // the Castle crumbles, then the final boss climbs out
+  for (const b of state.bullies) if (b.guard && b.state === 'walking') { b.state = 'falling'; b.t = 0; }
+  sfx('wave');
+}
+function castleDown() {
   state.lastDone = true; saveBest(1, CONFIG.lastDoneKey);
   if (state.lastSel > state.lastLv) { state.lastLv = state.lastSel; saveBest(state.lastLv, CONFIG.lastLvKey); }
-  state.castleHp = 0; state.mode = 'castlewin'; state.cwT = 0; state.snowballs = [];
+  state.mode = 'castlewin'; state.cwT = 0; state.snowballs = [];
   awardXp(state.score); spawnConfetti(); sfx('wave');
 }
 
@@ -1770,7 +1784,10 @@ function updateBullies(dt) {
       if ((b.walk = (b.walk === undefined ? rand(1, 2.5) : b.walk) - dt) <= 0) { b.pause = 0.9; b.thrown = false; continue; }
     }
     if (b.state === 'walking' && state.home) {
-      if (updateHomeBully(b, T, dt)) { state.bullies.splice(i, 1); damageFort(T.fortDamage); }
+      if (updateHomeBully(b, T, dt)) {
+        if (b.type !== 'boss') { state.bullies.splice(i, 1); damageFort(T.fortDamage); }
+        else if ((b.hitT = (b.hitT || 0) - dt) <= 0) { damageFort(T.fortDamage); b.hitT = 1.5; }   // the boss stays and keeps hitting
+      }
       else if (state.last && !b.guard) {
         for (const p of LAST_TREES) {                      // enemies walk around the trees, not through them
           const tx = p[0] + 4, ty = p[1] + CONFIG.treeBaseY, R = CONFIG.treeBaseRadius + T.radius, ddx = b.x - tx, ddy = b.y - ty, d = Math.hypot(ddx, ddy);
@@ -1832,7 +1849,7 @@ function throwBall(b) {              // at the nearest window or the nearest boy
     tx = p.px; ty = p.py;
   }
   const a = Math.atan2(ty - b.y, tx - b.x), v = 110;
-  state.enemyBalls.push({ x: b.x + 5, y: b.y - 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v, tgt, wi });
+  state.enemyBalls.push({ x: b.x + (b.type === 'boss' ? 0 : 5), y: b.y - (b.type === 'boss' ? 12 : 6), vx: Math.cos(a) * v, vy: Math.sin(a) * v, tgt, wi });
   sfx('throw');
 }
 
@@ -2140,7 +2157,7 @@ function setRemotePos(d) {
 function buildSnapshot() {
   const ev = net.evq; net.evq = [];
   return {
-    k: 's', vh: net.vh, rn: state.runner ? 1 : 0, hm: state.home ? 1 : 0, la: state.last ? 1 : 0, ch: state.castleHp, lb: r1(state.lbLimit), lw: state.lbWave, hp: [r1(state.px), r1(state.py)], m: state.mode, sc: [pl(0).score, pl(1).score], w: state.wave, h: state.health,
+    k: 's', vh: net.vh, rn: state.runner ? 1 : 0, hm: state.home ? 1 : 0, la: state.last ? 1 : 0, ch: state.castleHp, lb: r1(state.lbLimit), lw: state.lbWave, cb: r1(state.cbT), hp: [r1(state.px), r1(state.py)], m: state.mode, sc: [pl(0).score, pl(1).score], w: state.wave, h: state.health,
     fl: r1(state.flash * 10) / 10, bn: r1(state.banner), tm: r1(state.time), tr: state.treesRemoved,
     pu: state.popup ? { s: state.popup.text, t: r1(state.popup.t) } : null,
     pw: state.power ? [r1(state.power.x), r1(state.power.baseY), r1(state.power.age)] : null,
@@ -2166,7 +2183,7 @@ function guestOnData(d) {
 function applySnapshot(d) {
   const prev = state.mode;
   net.vh = d.vh || 0;
-  state.runner = !!d.rn; state.home = !!d.hm; state.last = !!d.la; state.castleHp = d.ch || 0; state.lbLimit = d.lb || 0; state.lbWave = d.lw || 0;
+  state.runner = !!d.rn; state.home = !!d.hm; state.last = !!d.la; state.castleHp = d.ch || 0; state.lbLimit = d.lb || 0; state.lbWave = d.lw || 0; state.cbT = d.cb || 0;
   if (d.m === 'castlewin' && prev !== 'castlewin') { state.cwT = 0; spawnConfetti(); state.lastDone = true; saveBest(1, CONFIG.lastDoneKey); }
   if (d.m === 'cooplobby') {                                           // host is in the lobby: nothing to simulate
     if (prev !== 'cooplobby') { resetGame(); state.entry = ''; setMode('cooplobby'); }
@@ -2328,11 +2345,11 @@ function drawHome() {
 // Decorative furniture on the floor (the boy walks in front of it)
 // Last Battle: the Evil Snow Force's castle at the top of the map, centred over the door
 function drawCastle() {
-  const won = state.mode === 'castlewin';
+  const won = state.mode === 'castlewin' || state.cbT > 0, ct = state.mode === 'castlewin' && state.cbT <= 0 ? state.cwT : state.cbT > 0 && state.mode !== 'castlewin' ? state.cbT : 99;
   ctx.save();
   if (won) {                                                   // crash: clip at the ground, shake, sink
     ctx.beginPath(); ctx.rect(CONFIG.W - 120, CONFIG.lastTop - 200, 240, 202); ctx.clip();
-    ctx.translate(state.cwT < 2.6 ? Math.round((Math.random() - 0.5) * 4) : 0, Math.round(Math.min(110, state.cwT * 42)));
+    ctx.translate(ct < 2.6 ? Math.round((Math.random() - 0.5) * 4) : 0, Math.round(Math.min(110, ct * 42)));
   }
   drawCastleBody();
   ctx.restore();
@@ -2687,19 +2704,20 @@ function drawLying(r, L, T, type) {
 }
 
 function drawBully(b) {
-  const T = CONFIG.bullyTypes[b.type], L = LOOK[b.type];
+  const boss = b.type === 'boss', K = boss ? 3 : 1, sty = boss ? 'yeti' : b.type;   // the boss is the Yeti drawn 3x
+  const T = CONFIG.bullyTypes[b.type], L = LOOK[sty];
   const x = Math.round(b.x), y = Math.round(b.y);
   const white = b.flash > 0;                              // hit flash: draw everything snow white
   ctx.globalAlpha = b.state === 'fading' ? Math.max(0, 1 - b.t / CONFIG.fadeTime) : 1;
   let ox, oy;
-  if (b.state === 'walking') { ox = x - Math.round(L.w / 2); oy = y - T.halfH; }
-  else { ox = x - Math.round(L.lw / 2); oy = y - Math.round(L.lh / 2); }
-  const r = (c, px, py, w, h) => rect(white ? COLORS.snow : c, ox + px, oy + py, w, h);
-  if (b.state === 'walking') SPRITES[b.type](r, Math.floor(state.time * 6 + b.ph) % 2, b);
-  else drawLying(r, L, T, b.type);
+  if (b.state === 'walking') { ox = x - Math.round(L.w * K / 2); oy = y - T.halfH; }
+  else { ox = x - Math.round(L.lw * K / 2); oy = y - Math.round(L.lh * K / 2); }
+  const r = (c, px, py, w, h) => rect(white ? COLORS.snow : c, ox + px * K, oy + py * K, w * K, h * K);
+  if (b.state === 'walking') SPRITES[sty](r, Math.floor(state.time * 6 + b.ph) % 2, b);
+  else drawLying(r, L, T, sty);
   ctx.globalAlpha = 1;
-  if (b.type === 'yeti' && b.state === 'walking' && b.hp > 0) {   // hit points above its head: one pip per hit left
-    const n = CONFIG.bullyTypes.yeti.hp, px = x - Math.round((n * 3 + 1) / 2), py = oy - 6;
+  if ((b.type === 'yeti' || boss) && b.state === 'walking' && b.hp > 0) {   // hit points above its head: one pip per hit left
+    const n = T.hp, px = x - Math.round((n * 3 + 1) / 2), py = oy - 6;
     rect(COLORS.night, px, py, n * 3 + 1, 4);
     for (let i = 0; i < n; i++) rect(i < b.hp ? COLORS.red : COLORS.shadow, px + 1 + i * 3, py + 1, 2, 2);
   }
