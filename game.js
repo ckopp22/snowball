@@ -2724,11 +2724,11 @@ function drawBully(b) {
   else { ox = x - Math.round(L.lw * K / 2); oy = y - Math.round(L.lh * K / 2); }
   const r = (c, px, py, w, h) => rect(white ? COLORS.snow : c, ox + px * K, oy + py * K, w * K, h * K);
   if (b.state === 'walking') SPRITES[sty](r, Math.floor(state.time * 6 + b.ph) % 2, b);
+  else drawLying(r, L, T, sty);
   if (boss && b.state === 'walking' && (state.gun > 0 || state.remote.gun > 0)) {   // machine gun out: he holds both arms up to block it
     r(COLORS.ice, 4, 1, 4, 9); r(COLORS.ice, 10, 1, 4, 9); r(COLORS.shadow, 4, 9, 4, 1); r(COLORS.shadow, 10, 9, 4, 1);
     r(COLORS.night, 4, 0, 4, 1); r(COLORS.night, 10, 0, 4, 1);
   }
-  else drawLying(r, L, T, sty);
   ctx.globalAlpha = 1;
   if ((b.type === 'yeti' || boss) && b.state === 'walking' && b.hp > 0) {   // hit points above its head: one pip per hit left
     const n = T.hp, px = x - Math.round((n * 3 + 1) / 2), py = oy - 6;
