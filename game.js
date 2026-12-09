@@ -574,7 +574,7 @@ const state = {
   perks: {},           // owned home perks { id: true }
   ask: null,           // perk id being confirmed
   camX: 0, camY: 0,
-  castleHp: 0, cwT: 0, cbT: 0, bossOn: false, lastN: 0, guardT: 0, lbWave: 0, lbLeft: 0, lbLimit: 0,   // + Last Battle waves cleared, enemies left in this wave, and how far north the boy may go for now
+  castleHp: 0, cwT: 0, cbT: 0, bossOn: false, bossSum: 0, bossT: 0, lastN: 0, guardT: 0, lbWave: 0, lbLeft: 0, lbLimit: 0,   // + Last Battle waves cleared, enemies left in this wave, and how far north the boy may go for now
      // Last Battle: Castle health, win-sequence clock, spawn counter, guard refill timer
   walkT: 0,
   hurt: 0,             // timer: kid flashes red and bounces when the fort / player is hit
@@ -1007,8 +1007,12 @@ function updateLastBattle(dt) {
   if (state.cbT > 0) {                                           // Castle down: it sinks (2.6 s of dust), then the boss emerges; beat it to win
     state.cbT += dt;
     if (state.cbT < 2.6 && Math.random() < dt * 14) puff(CONFIG.W + rand(-70, 70), CONFIG.lastTop - rand(0, 40), ['#6e7a8a', COLORS.snow]);
-    if (!state.bossOn && state.cbT >= 3) { state.bossOn = true; spawnBully('boss', CONFIG.W, CONFIG.lastTop + 14); state.popup = { text: 'FINAL BOSS!', t: 2.2 }; sfx('wave'); }
+    if (!state.bossOn && state.cbT >= 3) { state.bossOn = true; state.bossSum = 0; state.bossT = 10; spawnBully('boss', CONFIG.W, CONFIG.lastTop + 14); state.popup = { text: 'FINAL BOSS!', t: 2.2 }; sfx('wave'); }
     const boss = state.bullies.find(b => b.type === 'boss');
+    if (boss && boss.state === 'walking' && state.bossSum < state.lastSel && (state.bossT -= dt) <= 0) {   // the boss calls a normal Yeti every 10 s, as many as the badge number
+      state.bossT = 10; state.bossSum++;
+      spawnBully('yeti', boss.x, boss.y + 26); puff(boss.x, boss.y + 26); sfx('wave');
+    }
     if (state.bossOn && (!boss || boss.state === 'fading' || (boss.state === 'falling' && boss.t > 0.8))) castleDown();
     return;
   }
