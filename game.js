@@ -2993,7 +2993,7 @@ function drawLevelPath(total, unlocked, start) {
     return { x: Math.round(CONFIG.W / 2 + side * CONFIG.W * 0.19 + wob[i % 5] * (side < 0 ? 1 : -1)), y: Math.round(bot - i * (bot - top) / (half - 1)) }; };
   for (let n = 1; n < total; n++) {                      // dotted trail between neighbours; gold where already walked
     const p = pos(n), q = pos(n + 1), d = Math.hypot(q.x - p.x, q.y - p.y), c = n < unlocked ? COLORS.gold : COLORS.ice;
-    for (let u = 6; u < d - 6; u += 3) rect(c, p.x + (q.x - p.x) * u / d - 2, p.y + (q.y - p.y) * u / d - 2, 5, 5);
+    for (let u = 6; u < d - 6; u += 3) rect(c, p.x + (q.x - p.x) * u / d - 1, p.y + (q.y - p.y) * u / d - 1, 3, 3);
   }
   for (let n = 1; n <= total; n++) {
     const { x, y } = pos(n), ok = n <= unlocked, next = n === unlocked;
