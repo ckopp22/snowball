@@ -808,10 +808,16 @@ function moveRunner(dt) {
     const st = state.stick, wy = homeWallY();
     if (state.door.open) {                                      // door open: move freely like Runner, through the doorway
       if (st) {
+        const ox = state.px, oy = state.py;
         const dx = Math.max(-1, Math.min(1, st.dx)), dy = Math.max(-1, Math.min(1, st.dy)), m = Math.hypot(dx, dy), k = m > 1 ? 1 / m : 1;
         const nx = state.px + dx * k * CONFIG.homeSpeed * dt, ny = state.py + dy * k * CONFIG.homeSpeed * dt;
         if (homeWalkable(nx, state.py)) state.px = nx;
         if (homeWalkable(state.px, ny)) state.py = ny;
+        if (state.last && (state.px !== ox || state.py !== oy)) {       // Last Battle: the boy leaves footprints that fade after a while
+          const f = state.bootPrints || (state.bootPrints = { x: ox, y: oy, ang: 0, stepAcc: 0, stepSide: 1 });
+          f.x = state.px; f.y = state.py; f.ang = Math.atan2(state.py - oy, state.px - ox);
+          footstep(f, { halfH: 14, radius: 4 }, ox, oy, 8);
+        }
       }
       if (state.last) for (const p of LAST_TREES) {             // Last Battle: trunks block the kid's feet too
         const cx = p[0] + 4, cy = p[1] + CONFIG.treeBaseY + 1, R = CONFIG.treeBaseRadius + 3;
@@ -1902,7 +1908,7 @@ function avalancheFx(dt) {
 }
 
 // Leave a footprint every footstepGap px walked (also used by the co-op guest, from received positions)
-function footstep(b, T, prevX, prevY) {
+function footstep(b, T, prevX, prevY, life) {
   b.stepAcc += Math.hypot(b.x - prevX, b.y - prevY);
   if (b.stepAcc >= CONFIG.footstepGap) {
     b.stepAcc -= CONFIG.footstepGap;
@@ -1910,7 +1916,7 @@ function footstep(b, T, prevX, prevY) {
     state.prints.push({
       x: b.x - Math.sin(b.ang) * 1.5 * b.stepSide,
       y: b.y + T.halfH - 1 + Math.cos(b.ang) * 1.5 * b.stepSide,
-      t: 0, w: T.radius >= 8 ? 3 : 2,
+      t: 0, w: T.radius >= 8 ? 3 : 2, life,
     });
   }
 }
@@ -1918,7 +1924,7 @@ function footstep(b, T, prevX, prevY) {
 function updatePrints(dt) {
   for (let i = state.prints.length - 1; i >= 0; i--) {
     state.prints[i].t += dt;
-    if (state.prints[i].t >= CONFIG.footstepLife) state.prints.splice(i, 1);
+    if (state.prints[i].t >= (state.prints[i].life || CONFIG.footstepLife)) state.prints.splice(i, 1);
   }
 }
 
@@ -3250,6 +3256,7 @@ function drawShadow() {
   if (!state.runner && !state.home && state.mode !== 'runnerlevels' && state.mode !== 'homelevels') ctx.drawImage(fortShadow, ox, oy);
   for (const sl of slots()) {
     if (state.defend && !defStanding()) break;
+    if (state.last) break;                         // no kid shadow in the Last Battle
     const k = kidPos(sl), x = k.x + ox, y = k.y + oy;
     rect(COLORS.night, x + 1, y, 6, 7);            // hat and head
     rect(COLORS.night, x, y + 7, 8, 6);            // scarf and coat
@@ -3261,7 +3268,7 @@ function drawShadow() {
 // Footprints fade out into the snow; drawn under everything else
 function drawPrints() {
   for (const p of state.prints) {
-    ctx.globalAlpha = CONFIG.footstepAlpha * (1 - p.t / CONFIG.footstepLife);
+    ctx.globalAlpha = CONFIG.footstepAlpha * (1 - p.t / (p.life || CONFIG.footstepLife));
     rect(COLORS.shadow, p.x, p.y, p.w, 2);
   }
   ctx.globalAlpha = 1;
