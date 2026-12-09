@@ -108,7 +108,7 @@ const CONFIG = {
     snowmobile: { speedMul: 3, hp: 1, points: 30, fortDamage: 0, radius: 8, halfH: 7, from: 1, weight: 1.5, weightPer: 0.3, weightMax: 3, drives: true },
     // Yeti: not part of the random mix (special); a fixed number of them is slipped into each wave from wave 11
     yeti:    { speedMul: 0.7, hp: 5, points: 100, fortDamage: 4, fortHit: 2.5, radius: 10, halfH: 10, from: 11, weight: 0, weightPer: 0, weightMax: 0, special: true },
-    boss:    { speedMul: 0.5, hp: 15, points: 500, fortDamage: 2, radius: 27, halfH: 30, from: 99, weight: 0, weightPer: 0, weightMax: 0, special: true, throws: true },   // Last Battle final boss: a Yeti 3x the size, 3x the hits, throws snowballs
+    boss:    { speedMul: 0.5, hp: 15, points: 500, fortDamage: 2, radius: 18, halfH: 20, from: 99, weight: 0, weightPer: 0, weightMax: 0, special: true, throws: true },   // Last Battle final boss: a Yeti 2x the size, 3x the hits, throws snowballs
   },
   fallTime: 0.4,          // s flat on its back
   fadeTime: 0.3,          // s fade-out after the fall
@@ -890,7 +890,8 @@ function update(dt) {
       collectPower(s.owner || 0);
       state.snowballs.splice(i, 1);
     } else if (bh && (!th || bh.t <= th.t)) {  // one snowball, one bully
-      hitBully(bh.b, s.owner || 0);
+      if (bh.b.type === 'boss' && s.auto) { puff(s.x, s.y); sfx('clank'); bh.b.flash = 0; }   // machine-gun snowballs bounce off the boss's raised arms
+      else hitBully(bh.b, s.owner || 0);
       state.snowballs.splice(i, 1);
     } else if (th) {                    // trees stop snowballs
       puff(th.x, th.y);
@@ -1848,8 +1849,11 @@ function throwBall(b) {              // at the nearest window or the nearest boy
     for (const q of boys) if (Math.hypot(q.px - b.x, q.py - b.y) < Math.hypot(p.px - b.x, p.py - b.y)) p = q;
     tx = p.px; ty = p.py;
   }
-  const a = Math.atan2(ty - b.y, tx - b.x), v = 110;
-  state.enemyBalls.push({ x: b.x + (b.type === 'boss' ? 0 : 5), y: b.y - (b.type === 'boss' ? 12 : 6), vx: Math.cos(a) * v, vy: Math.sin(a) * v, tgt, wi });
+  const a0 = Math.atan2(ty - b.y, tx - b.x), v = 110;
+  for (const da of b.type === 'boss' ? [-0.3, 0, 0.3] : [0]) {   // the boss throws a fan of three
+    const a = a0 + da;
+    state.enemyBalls.push({ x: b.x + (b.type === 'boss' ? 0 : 5), y: b.y - (b.type === 'boss' ? 8 : 6), vx: Math.cos(a) * v, vy: Math.sin(a) * v, tgt, wi });
+  }
   sfx('throw');
 }
 
@@ -2704,7 +2708,7 @@ function drawLying(r, L, T, type) {
 }
 
 function drawBully(b) {
-  const boss = b.type === 'boss', K = boss ? 3 : 1, sty = boss ? 'yeti' : b.type;   // the boss is the Yeti drawn 3x
+  const boss = b.type === 'boss', K = boss ? 2 : 1, sty = boss ? 'yeti' : b.type;   // the boss is the Yeti drawn 2x
   const T = CONFIG.bullyTypes[b.type], L = LOOK[sty];
   const x = Math.round(b.x), y = Math.round(b.y);
   const white = b.flash > 0;                              // hit flash: draw everything snow white
@@ -2714,6 +2718,10 @@ function drawBully(b) {
   else { ox = x - Math.round(L.lw * K / 2); oy = y - Math.round(L.lh * K / 2); }
   const r = (c, px, py, w, h) => rect(white ? COLORS.snow : c, ox + px * K, oy + py * K, w * K, h * K);
   if (b.state === 'walking') SPRITES[sty](r, Math.floor(state.time * 6 + b.ph) % 2, b);
+  if (boss && b.state === 'walking' && (state.gun > 0 || state.remote.gun > 0)) {   // machine gun out: he holds both arms up to block it
+    r(COLORS.ice, 4, 1, 4, 9); r(COLORS.ice, 10, 1, 4, 9); r(COLORS.shadow, 4, 9, 4, 1); r(COLORS.shadow, 10, 9, 4, 1);
+    r(COLORS.night, 4, 0, 4, 1); r(COLORS.night, 10, 0, 4, 1);
+  }
   else drawLying(r, L, T, sty);
   ctx.globalAlpha = 1;
   if ((b.type === 'yeti' || boss) && b.state === 'walking' && b.hp > 0) {   // hit points above its head: one pip per hit left
