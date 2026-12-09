@@ -3029,18 +3029,21 @@ function drawWaveType() {
 
 // Level select as a winding path (Candy Crush style): level 1 at the bottom, a dotted trail climbing to the last one
 function drawLevelPath(total, unlocked, start) {
-  const h = btnH(), R = 10, top = 62, bot = 186, wob = [-12, 12, -12, 12, -12], half = total / 2, t = performance.now() / 1000;
-  const pos = n => { const i = n <= half ? n - 1 : total - n, side = n <= half ? -1 : 1;   // up the left side, then back down the right
-    return { x: Math.round(CONFIG.W / 2 + side * CONFIG.W * 0.19 + wob[i % 5] * (side < 0 ? 1 : -1)), y: Math.round(bot - i * (bot - top) / (half - 1)) }; };
-  for (let n = 1; n < total; n++) {                      // dotted trail between neighbours; gold where already walked
-    const p = pos(n), q = pos(n + 1), c = n < unlocked ? COLORS.gold : COLORS.ice, dy = q.y - p.y;   // curved trail: a cubic with vertical tangents at each node (an arch over the top for the crossing)
-    const k = Math.abs(dy) > 4 ? dy * 0.6 : -18, c1 = { x: p.x, y: p.y + k }, c2 = { x: q.x, y: q.y - (Math.abs(dy) > 4 ? k : -k) };
-    const steps = Math.ceil(Math.hypot(q.x - p.x, dy) / 2.5);
-    for (let i = 1; i < steps; i++) {
+  const h = btnH(), R = 10, top = 78, bot = 186, half = total / 2, t = performance.now() / 1000;
+  const XS = [38, 70, 44, 74, 48, 132, 110, 130, 108, 134], JY = [0, 3, -3, 3, 0, 0, -3, 3, -3, 0];   // hand-placed so the nodes aren't evenly spaced: up the left side (1-5), then back down the right (6-10)
+  const pos = n => { const i = n <= half ? n - 1 : total - n; return { x: XS[n - 1], y: Math.round(bot - i * (bot - top) / (half - 1)) + JY[n - 1] }; };
+  const pts = [];                                        // trail samples: curved S-bends between nodes (an arch over the top for the crossing); [x, y, walked]
+  for (let n = 1; n < total; n++) {
+    const p = pos(n), q = pos(n + 1), dy = q.y - p.y, flat = Math.abs(dy) < 8, k = flat ? -14 : dy * 0.6;
+    const c1 = { x: p.x, y: p.y + k }, c2 = { x: q.x, y: q.y + (flat ? k : -k) }, steps = Math.ceil(Math.hypot(q.x - p.x, dy) / 2);
+    for (let i = 0; i <= steps; i++) {
       const u = i / steps, v = 1 - u, w0 = v * v * v, w1 = 3 * v * v * u, w2 = 3 * v * u * u, w3 = u * u * u;
-      rect(c, w0 * p.x + w1 * c1.x + w2 * c2.x + w3 * q.x - 1, w0 * p.y + w1 * c1.y + w2 * c2.y + w3 * q.y - 1, 3, 3);
+      pts.push([Math.round(w0 * p.x + w1 * c1.x + w2 * c2.x + w3 * q.x), Math.round(w0 * p.y + w1 * c1.y + w2 * c2.y + w3 * q.y), n < unlocked]);
     }
   }
+  for (const [x, y] of pts) rect(COLORS.ice, x - 6, y - 6, 13, 13);                 // plowed snow banks either side: blue-shaded edge...
+  for (const [x, y] of pts) rect(COLORS.snow, x - 5, y - 5, 11, 11);               // ...white ridge on top
+  for (const [x, y, w] of pts) rect(w ? '#9db8d6' : '#d5e2f1', x - 3, y - 3, 7, 7);   // packed path; darker once walked
   for (let n = 1; n <= total; n++) {
     const { x, y } = pos(n), ok = n <= unlocked, next = n === unlocked;
     if (ok) state.buttons.push({ x: x - R, y: y - R + view.ty, w: 2 * R, h: 2 * R, onTap: () => start(n) });
