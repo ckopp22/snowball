@@ -812,6 +812,11 @@ function moveRunner(dt) {
         if (homeWalkable(nx, state.py)) state.px = nx;
         if (homeWalkable(state.px, ny)) state.py = ny;
       }
+      if (state.last) for (const p of LAST_TREES) {             // Last Battle: trunks block the kid's feet too
+        const cx = p[0] + 4, cy = p[1] + CONFIG.treeBaseY + 1, R = CONFIG.treeBaseRadius + 3;
+        const dx = state.px - cx, dy = state.py + 7 - cy, d = Math.hypot(dx, dy);
+        if (d < R) { const nx = d > 0.01 ? dx / d : 0, ny = d > 0.01 ? dy / d : 1, qx = state.px + nx * (R - d), qy = state.py + ny * (R - d); if (homeWalkable(qx, qy)) { state.px = qx; state.py = qy; } }
+      }
     } else {
       if (st) state.px = Math.max(CONFIG.homeL + 18, Math.min(CONFIG.homeR - 18, state.px + Math.max(-1, Math.min(1, st.dx)) * CONFIG.homeSpeed * dt));
       state.py = wy + 18;
