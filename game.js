@@ -816,7 +816,7 @@ function moveRunner(dt) {
         if (state.last && (state.px !== ox || state.py !== oy)) {       // Last Battle: the boy leaves footprints that fade after a while
           const f = state.bootPrints || (state.bootPrints = { x: ox, y: oy, ang: 0, stepAcc: 0, stepSide: 1 });
           f.x = state.px; f.y = state.py; f.ang = Math.atan2(state.py - oy, state.px - ox);
-          footstep(f, { halfH: 14, radius: 4 }, ox, oy, 8);
+          footstep(f, { halfH: 14, radius: 4 }, ox, oy);
         }
       }
       if (state.last) for (const p of LAST_TREES) {             // Last Battle: trunks block the kid's feet too
