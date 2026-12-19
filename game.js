@@ -3064,8 +3064,9 @@ function drawLevels() {
 // Level-select pages sit side by side: 0 Fort, 1 Defend, 2 Runner, 3 Home. The boy runs between them.
 const PAGE_MODES = ['levels', 'defendlevels', 'runnerlevels', 'homelevels'];
 const RUN_T = 0.9, PAN_T = 1.0;   // seconds: boy runs off, then the screen pans to the next page
-const pageOpen = p => p === 0 ? state.storyUnlocked > CONFIG.storyLevels : p === 1 ? state.defendUnlocked > CONFIG.storyLevels || state.runnerUnlocked > 1   // (Runner progress from before Defend existed stays open)
-  : p === 2 && state.runnerUnlocked > CONFIG.storyLevels;   // is the next page unlocked from page p
+const MAP_UNLOCK_AT = 3;   // levels to clear on a map before the next map opens
+const pageOpen = p => p === 0 ? state.storyUnlocked > MAP_UNLOCK_AT : p === 1 ? state.defendUnlocked > MAP_UNLOCK_AT || state.runnerUnlocked > 1   // (Runner progress from before Defend existed stays open)
+  : p === 2 && state.runnerUnlocked > MAP_UNLOCK_AT;   // is the next page unlocked from page p
 
 function startPan(from, to) { state.pan = { t: 0, from, to }; setMode('runpan'); }
 
