@@ -3040,7 +3040,9 @@ let pendingLink = null;
 function openLink(u) { pendingLink = u; }
 function shareGame() {
   const data = { title: 'Snowball', text: 'Play Snowball with me!', url: CONFIG.appUrl };
-  if (navigator.share) navigator.share(data).catch(() => {});
+  const wk = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.share;
+  if (wk) wk.postMessage(CONFIG.appUrl);                // iOS app wrapper: native share sheet
+  else if (navigator.share) navigator.share(data).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(CONFIG.appUrl).then(() => { state.shareMsg = 1.5; }).catch(() => {});
 }
 
