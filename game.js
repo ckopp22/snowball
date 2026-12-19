@@ -2767,14 +2767,14 @@ function withInset(fn) {
 
 const btnH = () => Math.max(CONFIG.btnMinInternal, Math.ceil(CONFIG.btnMinPx / view.scale));
 
-function button(label, cx, cy, w, hMul, onTap, color, gap, sub) {   // sub: small second line inside the button
+function button(label, cx, cy, w, hMul, onTap, color, gap, sub, ts = 2) {   // sub: small second line inside the button
   const h = Math.ceil(btnH() * hMul);
   const x = Math.round(cx - w / 2), y = Math.round(cy - h / 2);
   state.buttons.push({ x, y: y + view.ty, w, h, onTap });
   rect(COLORS.night, x - 1, y - 1, w + 2, h + 2);
   rect(color || COLORS.gold, x, y, w, h);
   rect(color ? COLORS.shadow : '#e6b92e', x, y + h - 2, w, 2);
-  drawText5(label, cx, sub ? y + 4 : y + Math.round((h - 14) / 2), 2, COLORS.night, 'center', undefined, gap);
+  drawText5(label, cx, sub ? y + 4 : y + Math.round((h - 7 * ts) / 2), ts, COLORS.night, 'center', undefined, gap);
   if (sub) drawText5(sub, cx, y + 21, 1, COLORS.night, 'center');
   return h;
 }
@@ -3029,12 +3029,12 @@ function drawSettings() {
   const cx = CONFIG.W / 2, h = btnH(), step = h + 6;
   drawText5('SETTINGS', cx, 50, 3, COLORS.coatBlue, 'center', COLORS.night);
   let cy = 84 + Math.ceil(h / 2);
-  button(audio.muted ? 'SOUND: OFF' : 'SOUND: ON', cx, cy, 130, 1, toggleMute, audio.muted ? COLORS.shadow : COLORS.hatGreen, 1); cy += step;
-  button('SHARE', cx, cy, 130, 1, shareGame, COLORS.ice, 1); cy += step;
-  button('CONTACT US', cx, cy, 130, 1, () => { location.href = 'mailto:' + CONFIG.contactEmail + '?subject=Snowball'; }, COLORS.coatBlue, 1); cy += step;
-  button('PRIVACY POLICY', cx, cy, 130, 1, () => openLink(CONFIG.privacyUrl), undefined, 1); cy += step;
-  button('TERMS OF USE', cx, cy, 130, 1, () => openLink(CONFIG.termsUrl), undefined, 1); cy += step;
-  button('BACK', cx, cy, 76, 1, () => setMode('title'), COLORS.shadow, 1); cy += h + 10;
+  button(audio.muted ? 'SOUND: OFF' : 'SOUND: ON', cx, cy, 130, 1, toggleMute, audio.muted ? COLORS.shadow : COLORS.hatGreen, 1, undefined, 1); cy += step;
+  button('SHARE', cx, cy, 130, 1, shareGame, COLORS.ice, 1, undefined, 1); cy += step;
+  button('CONTACT US', cx, cy, 130, 1, () => { location.href = 'mailto:' + CONFIG.contactEmail + '?subject=Snowball'; }, COLORS.coatBlue, 1, undefined, 1); cy += step;
+  button('PRIVACY POLICY', cx, cy, 130, 1, () => openLink(CONFIG.privacyUrl), undefined, 1, undefined, 1); cy += step;
+  button('TERMS OF USE', cx, cy, 130, 1, () => openLink(CONFIG.termsUrl), undefined, 1, undefined, 1); cy += step;
+  button('BACK', cx, cy, 76, 1, () => setMode('title'), COLORS.shadow, 1, undefined, 1); cy += h + 10;
   if (state.shareMsg > 0) drawText5('LINK COPIED!', cx, cy + 12, 1, COLORS.snow, 'center', COLORS.night);
   drawText5('MADE WITH PEERJS (MIT)', cx, cy, 1, COLORS.snow, 'center', COLORS.night);
 }
