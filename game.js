@@ -3088,7 +3088,6 @@ function drawLevelPath(total, unlocked, start, th = MAP_THEMES.fort) {
     disc(R, ok ? (next ? COLORS.gold : th.node) : COLORS.shadow);
     drawText5(String(n), x, y - 7, 2, ok ? COLORS.night : COLORS.ice, 'center');
   }
-  drawText5(Math.min(total, unlocked - 1) + '/' + total, CONFIG.W / 2, 52, 1, COLORS.night, 'center');   // levels cleared
   button('BACK', CONFIG.W / 2, 70 + 5 * (h + 8) + 6, 76, 1, () => setMode('title'), COLORS.ice, 1);
 }
 
