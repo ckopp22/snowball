@@ -3027,8 +3027,16 @@ function drawWaveType() {
   button('BACK', CONFIG.W / 2, cy, 76, 1, () => setMode('wavesmenu'), COLORS.shadow, 1);
 }
 
+// Per-map look for the level-select pages (same trail layout, different colours and node shapes)
+const MAP_THEMES = {
+  fort:   { title: '#3b6fd9', bank: '#bfe3ff', ridge: '#f4f8ff', path: '#d5e2f1', walked: '#9db8d6', node: '#3fa34d', shape: 'disc' },
+  defend: { title: '#d93b3b', bank: '#c9a27a', ridge: '#f0dcc0', path: '#e6cfae', walked: '#b58a5c', node: '#f28c28', shape: 'square' },
+  runner: { title: '#1fa7c9', bank: '#9fd8ee', ridge: '#e8f8ff', path: '#c9ecf8', walked: '#6fbfdc', node: '#1fa7c9', shape: 'diamond' },
+  home:   { title: '#f28c28', bank: '#b98a5e', ridge: '#e8d3b5', path: '#d9bf9a', walked: '#a07848', node: '#ffd23f', shape: 'octagon' },
+};
+
 // Level select as a winding path (Candy Crush style): level 1 at the bottom, a dotted trail climbing to the last one
-function drawLevelPath(total, unlocked, start) {
+function drawLevelPath(total, unlocked, start, th = MAP_THEMES.fort) {
   const h = btnH(), R = 10, top = 78, bot = 186, half = total / 2, t = performance.now() / 1000;
   const XS = [38, 70, 44, 74, 48, 132, 110, 130, 108, 134], JY = [0, 3, -3, 3, 0, 0, -3, 3, -3, 0];   // hand-placed so the nodes aren't evenly spaced: up the left side (1-5), then back down the right (6-10)
   const pos = n => { const i = n <= half ? n - 1 : total - n; return { x: XS[n - 1], y: Math.round(bot - i * (bot - top) / (half - 1)) + JY[n - 1] }; };
@@ -3041,24 +3049,28 @@ function drawLevelPath(total, unlocked, start) {
       pts.push([Math.round(w0 * p.x + w1 * c1.x + w2 * c2.x + w3 * q.x), Math.round(w0 * p.y + w1 * c1.y + w2 * c2.y + w3 * q.y), n < unlocked]);
     }
   }
-  for (const [x, y] of pts) rect(COLORS.ice, x - 6, y - 6, 13, 13);                 // plowed snow banks either side: blue-shaded edge...
-  for (const [x, y] of pts) rect(COLORS.snow, x - 5, y - 5, 11, 11);               // ...white ridge on top
-  for (const [x, y, w] of pts) rect(w ? '#9db8d6' : '#d5e2f1', x - 3, y - 3, 7, 7);   // packed path; darker once walked
+  for (const [x, y] of pts) rect(th.bank, x - 6, y - 6, 13, 13);                 // plowed snow banks either side: blue-shaded edge...
+  for (const [x, y] of pts) rect(th.ridge, x - 5, y - 5, 11, 11);               // ...white ridge on top
+  for (const [x, y, w] of pts) rect(w ? th.walked : th.path, x - 3, y - 3, 7, 7);   // packed path; darker once walked
   for (let n = 1; n <= total; n++) {
     const { x, y } = pos(n), ok = n <= unlocked, next = n === unlocked;
     if (ok) state.buttons.push({ x: x - R, y: y - R + view.ty, w: 2 * R, h: 2 * R, onTap: () => start(n) });
-    const disc = (r, c) => { for (let dy = -r; dy <= r; dy++) { const hw = Math.floor(Math.sqrt(r * r + 0.5 - dy * dy)); rect(c, x - hw, y + dy, 2 * hw + 1, 1); } };
+    const disc = (r, c) => { for (let dy = -r; dy <= r; dy++) {   // node shape per map
+      const a = Math.abs(dy), hw = th.shape === 'square' ? r : th.shape === 'diamond' ? r + 2 - a : th.shape === 'octagon' ? (a > r - 3 ? r - 3 + (r - a) : r) : Math.floor(Math.sqrt(r * r + 0.5 - dy * dy));
+      if (hw >= 0) rect(c, x - hw, y + dy, 2 * hw + 1, 1);
+    } };
     if (next) disc(R + 3 + Math.round(Math.sin(t * 5)), COLORS.gold);
     disc(R + 1, COLORS.night);
-    disc(R, ok ? (next ? COLORS.gold : COLORS.hatGreen) : COLORS.shadow);
+    disc(R, ok ? (next ? COLORS.gold : th.node) : COLORS.shadow);
     drawText5(String(n), x, y - 7, 2, ok ? COLORS.night : COLORS.ice, 'center');
   }
+  drawText5(Math.min(total, unlocked - 1) + '/' + total, CONFIG.W / 2, 52, 1, COLORS.night, 'center');   // levels cleared
   button('BACK', CONFIG.W / 2, 70 + 5 * (h + 8) + 6, 76, 1, () => setMode('title'), COLORS.ice, 1);
 }
 
 function drawLevels() {
-  drawText5('FORT', CONFIG.W / 2, 30, 3, COLORS.coatBlue, 'center', COLORS.night);
-  drawLevelPath(CONFIG.storyLevels, state.storyUnlocked, n => n === 1 ? startCutscene() : startStory(n));
+  drawText5('FORT', CONFIG.W / 2, 30, 3, MAP_THEMES.fort.title, 'center', COLORS.night);
+  drawLevelPath(CONFIG.storyLevels, state.storyUnlocked, n => n === 1 ? startCutscene() : startStory(n), MAP_THEMES.fort);
 }
 
 // Level-select pages sit side by side: 0 Fort, 1 Defend, 2 Runner, 3 Home. The boy runs between them.
@@ -3070,13 +3082,13 @@ const pageOpen = p => p === 0 ? state.storyUnlocked > MAP_UNLOCK_AT : p === 1 ? 
 
 function startPan(from, to) { state.pan = { t: 0, from, to }; setMode('runpan'); }
 
-function drawLevelPage(title, unlocked, start) {
-  drawText5(title, CONFIG.W / 2, 30, 3, COLORS.coatBlue, 'center', COLORS.night);
-  drawLevelPath(10, unlocked, start);
+function drawLevelPage(title, unlocked, start, th) {
+  drawText5(title, CONFIG.W / 2, 30, 3, th.title, 'center', COLORS.night);
+  drawLevelPath(10, unlocked, start, th);
 }
-const drawDefendLevels = () => drawLevelPage('DEFEND', state.defendUnlocked, startDefendLevel);
-const drawRunnerLevels = () => drawLevelPage('RUNNER', state.runnerUnlocked, startRunnerLevel);
-const drawHomeLevels = () => drawLevelPage('HOME', state.homeUnlocked, startHomeLevel);
+const drawDefendLevels = () => drawLevelPage('DEFEND', state.defendUnlocked, startDefendLevel, MAP_THEMES.defend);
+const drawRunnerLevels = () => drawLevelPage('RUNNER', state.runnerUnlocked, startRunnerLevel, MAP_THEMES.runner);
+const drawHomeLevels = () => drawLevelPage('HOME', state.homeUnlocked, startHomeLevel, MAP_THEMES.home);
 
 // The boy stands at the bottom of each page (the Fort page draws him itself); gold arrows beside him lead to the neighbouring pages
 function drawPageBoy(p) {
