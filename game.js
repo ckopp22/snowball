@@ -2985,8 +2985,8 @@ function promptInstall() {
 let updateReady = false;
 window.addEventListener('snowball-update', () => { updateReady = true; });
 function drawUpdateBanner() {                           // white pulsing box at the top, sparkles twinkling in and out around it
-  const t = performance.now() / 1000, k = 1 + 0.07 * Math.sin(t * 2.2);
-  const w = Math.round(84 * k), h = Math.round(20 * k), cx = CONFIG.W / 2, cy = view.safeTop + 3 + btnH() + 8 + 10;
+  const t = performance.now() / 1000, k = 1 + 0.1 * Math.sin(t * 2.2);
+  const w = Math.round(84 * k), h = Math.round(20 * k), cx = CONFIG.W / 2, cy = view.safeTop + 13;     // top row, clear of the menu titles
   const x = Math.round(cx - w / 2), y = Math.round(cy - h / 2);
   for (let i = 0; i < 18; i++) {
     const f = (t * 0.9 + i * 0.173) % 1;                 // each sparkle's life: grows then fades
@@ -2994,12 +2994,14 @@ function drawUpdateBanner() {                           // white pulsing box at 
     const q = Math.floor(t * 0.9 + i * 0.173), ang = ((i * 2.399 + q * 1.7) % 6.283), r = 0.5 + ((i * 7 + q * 3) % 5) / 10;
     const px = Math.round(cx + Math.cos(ang) * (w / 2 + 6) * (0.85 + r * 0.35)), py = Math.round(cy + Math.sin(ang) * (h / 2 + 6) * (0.85 + r * 0.45));
     const big = f > 0.2 && f < 0.5;
-    rect(COLORS.snow, px - 1, py, 3, 1); rect(COLORS.snow, px, py - 1, 1, 3);
-    if (big) { rect(COLORS.ice, px - 2, py, 5, 1); rect(COLORS.ice, px, py - 2, 1, 5); rect(COLORS.snow, px, py, 1, 1); }
+    rect(COLORS.gold, px - 1, py, 3, 1); rect(COLORS.gold, px, py - 1, 1, 3);
+    if (big) { rect(COLORS.gold, px - 2, py, 5, 1); rect(COLORS.gold, px, py - 2, 1, 5); rect(COLORS.snow, px, py, 1, 1); }
   }
   state.buttons.push({ x, y: y + view.ty, w, h, onTap: () => location.reload() });
   rect(COLORS.night, x - 1, y - 1, w + 2, h + 2); rect(COLORS.snow, x, y, w, h); rect(COLORS.ice, x, y + h - 2, w, 2);
-  drawText5('TAP TO UPDATE', cx, y + Math.round((h - 5) / 2), 1, COLORS.night, 'center');
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);        // the text grows and shrinks with the box
+  drawText5('TAP TO UPDATE', 0, -3, 1, COLORS.night, 'center');
+  ctx.restore();
 }
 
 function drawTitle() {
