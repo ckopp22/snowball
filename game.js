@@ -3035,11 +3035,35 @@ const MAP_THEMES = {
   home:   { title: '#f28c28', bank: '#b98a5e', ridge: '#e8d3b5', path: '#d9bf9a', walked: '#a07848', node: '#ffd23f', shape: 'octagon' },
 };
 
+// Scenery beside the level trail: tiny pixel props anchored at their bottom-centre (x, y)
+function drawProp(k, x, y) {
+  const C = COLORS, r = (c, dx, dy, w, h) => rect(c, x + dx, y + dy, w, h);
+  if (k === 'pine') { r(C.brown, -1, -4, 3, 4); r(C.hatGreen, -5, -9, 11, 5); r(C.hatGreen, -4, -13, 9, 4); r(C.hatGreen, -2, -17, 5, 4); r(C.snow, -4, -9, 3, 1); r(C.snow, -2, -13, 3, 1); r(C.snow, -1, -17, 3, 1); }
+  else if (k === 'snowman') { r(C.ice, -4, -6, 9, 6); r(C.snow, -4, -6, 9, 5); r(C.snow, -3, -11, 7, 5); r(C.snow, -2, -15, 5, 4); r(C.black, -1, -14, 1, 1); r(C.black, 2, -14, 1, 1); r(C.orange, 0, -12, 3, 1); r(C.night, -3, -18, 7, 1); r(C.night, -2, -20, 5, 2); }
+  else if (k === 'minifort') { r(C.ice, -7, -9, 15, 9); r(C.snow, -7, -9, 15, 7); for (let i = 0; i < 4; i++) r(C.snow, -7 + i * 5, -12, 3, 3); r(C.night, -2, -5, 5, 5); r(C.red, 6, -17, 1, 8); r(C.red, 7, -17, 4, 3); }
+  else if (k === 'sandbags') { for (let i = 0; i < 3; i++) { r('#a07848', -8 + i * 6, -4, 6, 4); r('#c9a27a', -8 + i * 6, -4, 6, 2); } for (let i = 0; i < 2; i++) { r('#a07848', -5 + i * 6, -8, 6, 4); r('#c9a27a', -5 + i * 6, -8, 6, 2); } r(C.snow, -5, -9, 12, 1); }
+  else if (k === 'stakes') { for (let i = 0; i < 3; i++) { r(C.brown, -6 + i * 5, -10, 2, 10); r(C.shadow, -6 + i * 5, -12, 2, 2); r(C.snow, -6 + i * 5, -13, 1, 1); } r(C.brown, -7, -4, 15, 1); }
+  else if (k === 'yeti') { r(C.shadow, -5, -4, 11, 4); r(C.snow, -5, -12, 11, 9); r(C.snow, -3, -17, 7, 5); r(C.ice, -3, -13, 7, 1); r(C.red, -2, -15, 1, 1); r(C.red, 2, -15, 1, 1); r(C.night, -1, -13, 3, 1); r(C.snow, -8, -11, 3, 6); r(C.snow, 6, -11, 3, 6); }
+  else if (k === 'gate') { r(C.night, -7, -14, 1, 14); r(C.night, 7, -14, 1, 14); r(C.red, -6, -14, 5, 3); r(C.coatBlue, 3, -14, 4, 3); r(C.snow, -8, -1, 3, 1); r(C.snow, 6, -1, 3, 1); }
+  else if (k === 'sign') { r(C.brown, 0, -10, 2, 10); r(C.gold, -5, -14, 12, 6); r(C.night, -3, -12, 6, 1); r(C.night, 2, -13, 1, 3); r(C.night, 3, -12, 1, 1); }
+  else if (k === 'fence') { r(C.brown, -8, -6, 17, 1); r(C.brown, -8, -3, 17, 1); for (let i = 0; i < 4; i++) { r(C.brown, -8 + i * 5, -8, 2, 8); r(C.snow, -8 + i * 5, -9, 2, 1); } }
+  else if (k === 'lamp') { r(C.night, 0, -14, 2, 14); r(C.gold, -2, -18, 6, 5); r(C.snow, -1, -17, 4, 2); r(C.gold, -4, -16, 1, 1); r(C.gold, 5, -16, 1, 1); }
+  else if (k === 'house') { r(C.brown, -7, -9, 15, 9); r(C.night, -1, -6, 4, 6); r(C.gold, -6, -7, 3, 3); r(C.gold, 4, -7, 3, 3); for (let i = 0; i < 5; i++) r(C.red, -8 + i * 2, -10 - i, 17 - i * 4, 1); r(C.brown, 3, -16, 3, 5); r(C.snow, -7, -12, 3, 1); r(C.snow, 0, -14, 2, 1); }
+}
+const MAP_PROPS = {   // [kind, x, y]: left edge, centre gap and right edge clear of the trail
+  fort:   [['pine', 16, 106], ['snowman', 162, 96], ['minifort', 92, 128], ['pine', 160, 168], ['snowman', 18, 176]],
+  defend: [['sandbags', 18, 100], ['yeti', 162, 112], ['stakes', 92, 134], ['sandbags', 160, 170], ['yeti', 18, 168]],
+  runner: [['gate', 20, 104], ['pine', 162, 98], ['sign', 92, 130], ['pine', 18, 170], ['gate', 160, 172]],
+  home:   [['house', 20, 108], ['lamp', 160, 100], ['fence', 92, 132], ['lamp', 20, 172], ['house', 160, 174]],
+};
+
 // Level select as a winding path (Candy Crush style): level 1 at the bottom, a dotted trail climbing to the last one
 function drawLevelPath(total, unlocked, start, th = MAP_THEMES.fort) {
   const h = btnH(), R = 10, top = 78, bot = 186, half = total / 2, t = performance.now() / 1000;
   const XS = [38, 70, 44, 74, 48, 132, 110, 130, 108, 134], JY = [0, 3, -3, 3, 0, 0, -3, 3, -3, 0];   // hand-placed so the nodes aren't evenly spaced: up the left side (1-5), then back down the right (6-10)
   const pos = n => { const i = n <= half ? n - 1 : total - n; return { x: XS[n - 1], y: Math.round(bot - i * (bot - top) / (half - 1)) + JY[n - 1] }; };
+  const props = MAP_PROPS[Object.keys(MAP_THEMES).find(k => MAP_THEMES[k] === th)] || [];
+  for (const [k, px, py] of props) drawProp(k, px, py);
   const pts = [];                                        // trail samples: curved S-bends between nodes (an arch over the top for the crossing); [x, y, walked]
   for (let n = 1; n < total; n++) {
     const p = pos(n), q = pos(n + 1), dy = q.y - p.y, flat = Math.abs(dy) < 8, k = flat ? -14 : dy * 0.6;
