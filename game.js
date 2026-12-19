@@ -154,7 +154,7 @@ const CONFIG = {
   levelBarSeconds: 1.4,   // how long a full bar takes to fill on the menu
   confettiCount: 130,
   mutedKey: 'snowball_muted',
-  appUrl: 'https://snowballsnowball.netlify.app/',
+  appUrl: 'https://snowballsnowball.netlify.app/',   // Share link: swap for the App Store URL once published
   privacyUrl: 'https://snowballsnowball.netlify.app/privacy.html',
   termsUrl: 'https://snowballsnowball.netlify.app/terms.html',
   contactEmail: 'koppstudioapps@outlook.com',
