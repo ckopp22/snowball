@@ -3045,7 +3045,8 @@ function drawSettings() {
   button('PRIVACY POLICY', cx, cy, 130, 1, () => openLink(CONFIG.privacyUrl), undefined, 1, undefined, 1); cy += step;
   button('TERMS OF USE', cx, cy, 130, 1, () => openLink(CONFIG.termsUrl), undefined, 1, undefined, 1); cy += step;
   button('BACK', cx, cy, 76, 1, () => setMode('title'), COLORS.shadow, 1, undefined, 1); cy += h + 10;
-  drawText5('MADE WITH PEERJS (MIT)', cx, view.h - view.safeBottom - 9, 1, COLORS.snow, 'center', COLORS.night, 0);   // below the boy and fort
+  ctx.globalAlpha = 0.6; rect(COLORS.night, cx - 70, view.h - view.safeBottom - 12, 140, 11); ctx.globalAlpha = 1;
+  drawText5('MADE WITH PEERJS (MIT)', cx, view.h - view.safeBottom - 9, 1, COLORS.snow, 'center');   // below the boy and fort
   if (state.shareMsg > 0) drawText5('LINK COPIED!', cx, cy + 12, 1, COLORS.snow, 'center', COLORS.night);
 }
 
