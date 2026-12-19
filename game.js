@@ -3128,9 +3128,12 @@ function drawPageBoy(p) {
     state.lastSel = Math.min(state.lastSel, state.lastLv + 1);
     const bh = button('LAST', CONFIG.W - 3 - 30, by, 60, 1.3, startLastBattle, COLORS.red, 1, 'BATTLE'), cx = CONFIG.W - 33, t = performance.now() / 1000;
     if (state.lastLv > 0) {                                       // badge: tap to pick how many Yetis guard the Castle (up to one past the highest beaten)
-      const bx = cx, byy = by + Math.ceil(bh / 2) + 3 + Math.ceil(Math.ceil(btnH() * 0.6) / 2);
-      button('', bx, byy, 20, 0.6, () => { state.lastSel = state.lastSel > state.lastLv ? 1 : state.lastSel + 1; }, COLORS.gold, 1);
-      drawText5(String(state.lastSel), bx, byy - 4, 1, COLORS.night, 'center');
+      const bx = cx, bw = 60, hh = Math.max(34, btnH()), byy = by + Math.ceil(bh / 2) + 4 + Math.ceil(hh / 2);
+      button('', bx, byy, bw, hh / btnH(), () => { state.lastSel = state.lastSel > state.lastLv ? 1 : state.lastSel + 1; }, COLORS.gold, 1);
+      const ox = bx - bw / 2 + 5, oy = byy - 10;                   // Yeti icon, then "x" and the count
+      SPRITES.yeti((c, px, py, w, h) => rect(c, ox + px, oy + py, w, h), 0, {});
+      drawText5('x', bx + 8, byy - 4, 1, COLORS.night, 'center');
+      drawText5(String(state.lastSel), bx + 20, byy - 7, 2, COLORS.night, 'center');
     }
     if (state.lastDone) {                                         // beaten: golden sparkles twinkle around the button
       for (let i = 0; i < 10; i++) {
