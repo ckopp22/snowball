@@ -1628,6 +1628,7 @@ const LAST_TREES = (() => {
 function activeTrees() {
   if (state.last && !MENU_MODES.includes(state.mode)) return LAST_TREES;
   if (state.mode === 'homelevels') return [];
+  if (state.mode === 'title') return CONFIG.treePositions.slice(1, CONFIG.treeMax);   // the first tree sits behind the Story button
   if (MENU_MODES.includes(state.mode)) return CONFIG.treePositions.slice(0, CONFIG.treeMax);   // menus show them all
   if (state.home) return [];
   return CONFIG.treePositions.slice(0, Math.max(0, Math.min(CONFIG.treeMax, state.wave - 1) - state.treesRemoved));
