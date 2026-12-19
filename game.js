@@ -3010,6 +3010,11 @@ function drawGearButton(x, y) {                          // settings button: jus
     rect(d > R * R ? COLORS.night : (dx + dy > 4 ? COLORS.shadow : COLORS.snow), cx + dx, cy + dy, 1, 1);
   }
   rect(COLORS.ice, cx - 3, cy - 3, 2, 2);                // highlight
+  const t = performance.now() / 1000 * 0.9;              // slow spin: lumps on the surface turn around the ball
+  for (const [lat, lon] of [[0.5, 0], [-0.4, 2.1], [0.1, 4.2], [-0.7, 5.3], [0.8, 3.1]]) {
+    const z = Math.cos(lon + t);
+    if (z > 0.15) rect(COLORS.shadow, cx + Math.round((R - 1) * Math.cos(lat) * Math.sin(lon + t)), cy + Math.round((R - 1) * Math.sin(lat)), 1 + (z > 0.6), 1 + (z > 0.6));
+  }
   state.buttons.push({ x, y: y + view.ty, w: s, h: s, onTap: () => setMode('settings') });
 }
 
