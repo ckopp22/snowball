@@ -154,6 +154,10 @@ const CONFIG = {
   levelBarSeconds: 1.4,   // how long a full bar takes to fill on the menu
   confettiCount: 130,
   mutedKey: 'snowball_muted',
+  appUrl: 'https://ckopp22.github.io/snowball/',     // TODO before store release: the real public URL (used by Share)
+  privacyUrl: 'https://ckopp22.github.io/snowball/privacy.html',   // TODO: real privacy policy page
+  termsUrl: 'https://ckopp22.github.io/snowball/terms.html',       // TODO: real terms page
+  contactEmail: 'support@example.com',                // TODO: real support address
   sfxVolume: 0.3,         // master volume (0-1); sounds are short and quiet on purpose
 };
 
@@ -1521,7 +1525,7 @@ function drawDefendKid() {
 
 // ---- Power-ups ----
 const rand = (a, b) => a + Math.random() * (b - a);
-const MENU_MODES = ['title', 'levels', 'wavesmenu', 'wavetype', 'coopmenu', 'coophost', 'coopjoin', 'cooplobby', 'defendlevels', 'runnerlevels', 'homelevels', 'runpan'];
+const MENU_MODES = ['title', 'levels', 'wavesmenu', 'wavetype', 'coopmenu', 'coophost', 'coopjoin', 'cooplobby', 'defendlevels', 'runnerlevels', 'homelevels', 'runpan', 'settings'];
 
 // Segment-vs-circle; returns t (0..1 along the snowball's path this frame) or null
 function firstPowerHit(ax, ay, bx, by) {
@@ -2991,7 +2995,38 @@ function drawTitle() {
   const sh = button('STORY', CONFIG.W / 2, 140, 100, 1, () => setMode('levels'), COLORS.hatGreen, 1);
   button('WAVES', CONFIG.W / 2, 140 + sh + 8, 100, 1, () => setMode('wavesmenu'));
   if (installEvent) button('INSTALL', 3 + 43, 3 + Math.ceil(btnH() / 2), 86, 1, promptInstall, COLORS.ice, 1);   // top left
-  drawMuteButton(CONFIG.W - 3 - btnH(), 3, true);
+  drawGearButton(CONFIG.W - 3 - btnH(), 3);
+}
+
+function drawGearButton(x, y) {
+  const s = btnH();
+  ctx.globalAlpha = 0.7; rect(COLORS.night, x, y, s, s); ctx.globalAlpha = 1;
+  const cx = x + Math.round(s / 2), cy = y + Math.round(s / 2);
+  for (const [dx, dy, w, h] of [[-1, -6, 3, 12], [-6, -1, 12, 3], [-5, -5, 3, 3], [2, -5, 3, 3], [-5, 2, 3, 3], [2, 2, 3, 3]]) rect(COLORS.snow, cx + dx, cy + dy, w, h);   // teeth
+  rect(COLORS.snow, cx - 4, cy - 4, 9, 9);
+  rect(COLORS.night, cx - 2, cy - 2, 5, 5);                // hole
+  state.buttons.push({ x, y: y + view.ty, w: s, h: s, onTap: () => setMode('settings') });
+}
+
+function openLink(u) { try { window.open(u, '_blank', 'noopener'); } catch (e) { location.href = u; } }
+function shareGame() {
+  const data = { title: 'Snowball', text: 'Play Snowball with me!', url: CONFIG.appUrl };
+  if (navigator.share) navigator.share(data).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(CONFIG.appUrl).then(() => { state.shareMsg = 1.5; }).catch(() => {});
+}
+
+function drawSettings() {
+  const cx = CONFIG.W / 2, h = btnH(), step = h + 6;
+  drawText5('SETTINGS', cx, 50, 3, COLORS.coatBlue, 'center', COLORS.night);
+  let cy = 84 + Math.ceil(h / 2);
+  button(audio.muted ? 'SOUND: OFF' : 'SOUND: ON', cx, cy, 130, 1, toggleMute, audio.muted ? COLORS.shadow : COLORS.hatGreen, 1); cy += step;
+  button('SHARE', cx, cy, 130, 1, shareGame, COLORS.ice, 1); cy += step;
+  button('CONTACT US', cx, cy, 130, 1, () => { location.href = 'mailto:' + CONFIG.contactEmail + '?subject=Snowball'; }, COLORS.coatBlue, 1); cy += step;
+  button('PRIVACY POLICY', cx, cy, 130, 1, () => openLink(CONFIG.privacyUrl), undefined, 1); cy += step;
+  button('TERMS OF USE', cx, cy, 130, 1, () => openLink(CONFIG.termsUrl), undefined, 1); cy += step;
+  button('BACK', cx, cy, 76, 1, () => setMode('title'), COLORS.shadow, 1); cy += h + 10;
+  if (state.shareMsg > 0) drawText5('LINK COPIED!', cx, cy + 12, 1, COLORS.snow, 'center', COLORS.night);
+  drawText5('MADE WITH PEERJS (MIT)', cx, cy, 1, COLORS.snow, 'center', COLORS.night);
 }
 
 // ---- Co-op screens ----
@@ -3439,6 +3474,7 @@ function drawFrame() {
   else if (state.mode === 'defendlevels') { withInset(drawDefendLevels); drawPageBoy(1); }
   else if (state.mode === 'homelevels') { withInset(drawHomeLevels); drawPageBoy(3); }
   else if (state.mode === 'levels') { withInset(drawLevels); drawPageBoy(0); }
+  else if (state.mode === 'settings') withInset(drawSettings);
   else if (state.mode === 'wavesmenu') withInset(drawWavesMenu);
   else if (state.mode === 'wavetype') withInset(drawWaveType);
   else if (state.mode === 'coopmenu') withInset(drawCoopMenu);
@@ -3512,6 +3548,7 @@ function frame(now) {
   else if (state.mode !== 'paused') updateFlakes(dt);   // snow keeps falling on menus / game over
   if (state.mode === 'splash' && (splashT += dt) >= SPLASH_TIME) setMode('title');
   if (isCoop()) netTick(dt);
+  if (state.shareMsg > 0) state.shareMsg -= dt;
   if (state.mode === 'title') { updateProgress(dt); updateMenuDemo(dt); }
   else if (MENU_MODES.includes(state.mode) && (state.bullies.length || state.snowballs.length)) { state.bullies = []; state.snowballs = []; state.swing = state.cooldown = 0; }
   if (state.mode !== 'paused') updateCelebration(dt);
