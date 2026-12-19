@@ -696,6 +696,7 @@ window.addEventListener('pointermove', e => {
 }, { passive: false });
 
 window.addEventListener('pointerup', e => {
+  if (pendingLink) { const u = pendingLink; pendingLink = null; if (!window.open(u, '_blank')) location.href = u; }   // links open on release: browsers block pop-ups opened on press
   if (state.stick && e.pointerId === state.stick.id) { state.stick = null; sendAim(true); return; }
   if (!state.aiming || e.pointerId !== state.pointerId) return;
   e.preventDefault();
@@ -3036,7 +3037,8 @@ function drawGearButton(x, y) {                          // settings button: jus
   state.buttons.push({ x, y: y + view.ty, w: s, h: s, onTap: () => setMode('settings') });
 }
 
-function openLink(u) { try { window.open(u, '_blank', 'noopener'); } catch (e) { location.href = u; } }
+let pendingLink = null;
+function openLink(u) { pendingLink = u; }
 function shareGame() {
   const data = { title: 'Snowball', text: 'Play Snowball with me!', url: CONFIG.appUrl };
   if (navigator.share) navigator.share(data).catch(() => {});
