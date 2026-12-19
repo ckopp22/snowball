@@ -3127,12 +3127,16 @@ function drawPageBoy(p) {
     state.lastSel = Math.min(state.lastSel, state.lastLv + 1);
     const bh = button('LAST', CONFIG.W - 3 - 30, by, 60, 1.3, startLastBattle, COLORS.red, 1, 'BATTLE'), cx = CONFIG.W - 33, t = performance.now() / 1000;
     if (state.lastLv > 0) {                                       // badge: tap to pick how many Yetis guard the Castle (up to one past the highest beaten)
-      const bx = cx, bw = 56, hh = Math.max(30, btnH()), byy = by + Math.ceil(bh / 2) + 4 + Math.ceil(hh / 2);
-      button('', bx, byy, bw, hh / btnH(), () => { state.lastSel = state.lastSel > state.lastLv ? 1 : state.lastSel + 1; }, COLORS.gold, 1);
-      const ox = bx - bw / 2 + 4, oy = byy - 10;                   // Yeti icon, then "x" and the count
+      const bx = cx, bw = 52, hh = Math.max(28, btnH()), byy = by + Math.ceil(bh / 2) + 4 + Math.ceil(hh / 2);
+      const x = Math.round(bx - bw / 2), y = Math.round(byy - hh / 2);   // rounded box (corners cut a pixel or two)
+      state.buttons.push({ x, y: y + view.ty, w: bw, h: hh, onTap: () => { state.lastSel = state.lastSel > state.lastLv ? 1 : state.lastSel + 1; } });
+      rect(COLORS.night, x + 1, y, bw - 2, hh); rect(COLORS.night, x, y + 1, bw, hh - 2);
+      rect(COLORS.gold, x + 2, y + 1, bw - 4, hh - 2); rect(COLORS.gold, x + 1, y + 2, bw - 2, hh - 4);
+      rect('#e6b92e', x + 2, y + hh - 3, bw - 4, 2);
+      const ox = x + 3, oy = byy - 10;                             // Yeti icon, then "x" right beside it and the count
       SPRITES.yeti((c, px, py, w, h) => rect(c, ox + px, oy + py, w, h), 0, {});
-      drawText5('x', bx + 3, byy - 4, 1, COLORS.night, 'center');
-      drawText5(String(state.lastSel), bx + 16, byy - 7, 2, COLORS.night, 'center');
+      drawText5('x', bx - 1, byy - 4, 1, COLORS.night, 'center');
+      drawText5(String(state.lastSel), bx + 14, byy - 7, 2, COLORS.night, 'center');
     }
     if (state.lastDone) {                                         // beaten: golden sparkles twinkle around the button
       for (let i = 0; i < 10; i++) {
