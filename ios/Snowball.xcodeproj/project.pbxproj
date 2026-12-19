@@ -136,7 +136,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "set -e\nWWW=\"${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/www\"\nrm -rf \"$WWW\"\nmkdir -p \"$WWW\"\ncd \"${SRCROOT}/..\"\ncp index.html game.js style.css peerjs.min.js manifest.webmanifest \"$WWW/\"\nmkdir -p \"$WWW/icons\"\ncp icons/*.png \"$WWW/icons/\"\n";
+			shellScript = "set -e\nWWW=\"${TARGET_BUILD_DIR}/${CONTENTS_FOLDER_PATH}/www\"\nrm -rf \"$WWW\"\nmkdir -p \"$WWW\"\ncd \"${SRCROOT}/..\"\ncp index.html game.js style.css peerjs.min.js manifest.webmanifest \"$WWW/\"\nmkdir -p \"$WWW/icons\"\ncp icons/*.png \"$WWW/icons/\"\nxattr -cr \"$WWW\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -187,10 +187,16 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = C49Y57C7DF;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Snowball/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				INFOPLIST_KEY_CFBundleDisplayName = Snowball;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.koppstudioapps.snowball;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -205,10 +211,16 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = C49Y57C7DF;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Snowball/Info.plist;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				INFOPLIST_KEY_CFBundleDisplayName = Snowball;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.games";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.koppstudioapps.snowball;
 				PRODUCT_NAME = "$(TARGET_NAME)";
