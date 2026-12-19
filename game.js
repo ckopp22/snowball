@@ -2999,9 +2999,17 @@ function drawUpdateBanner() {                           // white pulsing box at 
   }
   state.buttons.push({ x, y: y + view.ty, w, h, onTap: () => location.reload() });
   rect(COLORS.night, x - 1, y - 1, w + 2, h + 2); rect(COLORS.snow, x, y, w, h); rect(COLORS.ice, x, y + h - 2, w, 2);
-  ctx.save(); ctx.translate(cx, cy); ctx.scale(k, k);        // the text grows and shrinks with the box
-  drawText5('TAP TO UPDATE', 0, -3, 1, COLORS.night, 'center');
-  ctx.restore();
+  const str = 'TAP TO UPDATE', adv = 6 * k, tx = cx - (str.length * 6 - 1) * k / 2, ty = cy - 3.5 * k;   // text grows with the box; every pixel snapped to the grid so it stays crisp
+  ctx.fillStyle = COLORS.night;
+  for (let c = 0; c < str.length; c++) {
+    const g = FONT5[str[c]];
+    if (!g) continue;
+    for (let i = 0; i < 35; i++) if (g[i] === '1') {
+      const gx = tx + c * adv + (i % 5) * k, gy = ty + Math.floor(i / 5) * k;
+      const x0 = Math.round(gx), y0 = Math.round(gy);
+      ctx.fillRect(x0, y0, Math.max(1, Math.round(gx + k) - x0), Math.max(1, Math.round(gy + k) - y0));
+    }
+  }
 }
 
 function drawTitle() {
