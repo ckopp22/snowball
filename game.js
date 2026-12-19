@@ -2999,13 +2999,14 @@ function drawTitle() {
   drawGearButton(CONFIG.W - 3 - btnH(), 3);
 }
 
-function drawGearButton(x, y) {
-  const s = btnH();
-  ctx.globalAlpha = 0.7; rect(COLORS.night, x, y, s, s); ctx.globalAlpha = 1;
-  const cx = x + Math.round(s / 2), cy = y + Math.round(s / 2);
-  for (const [dx, dy, w, h] of [[-1, -6, 3, 12], [-6, -1, 12, 3], [-5, -5, 3, 3], [2, -5, 3, 3], [-5, 2, 3, 3], [2, 2, 3, 3]]) rect(COLORS.snow, cx + dx, cy + dy, w, h);   // teeth
-  rect(COLORS.snow, cx - 4, cy - 4, 9, 9);
-  rect(COLORS.night, cx - 2, cy - 2, 5, 5);                // hole
+function drawGearButton(x, y) {                          // settings button: just a little snowball (tap area stays full size)
+  const s = btnH(), cx = x + Math.round(s / 2), cy = y + Math.round(s / 2), R = 6;
+  for (let dy = -R - 1; dy <= R + 1; dy++) for (let dx = -R - 1; dx <= R + 1; dx++) {
+    const d = dx * dx + dy * dy;
+    if (d > (R + 1) * (R + 1)) continue;
+    rect(d > R * R ? COLORS.night : (dx + dy > 4 ? COLORS.shadow : COLORS.snow), cx + dx, cy + dy, 1, 1);
+  }
+  rect(COLORS.ice, cx - 3, cy - 3, 2, 2);                // highlight
   state.buttons.push({ x, y: y + view.ty, w: s, h: s, onTap: () => setMode('settings') });
 }
 
