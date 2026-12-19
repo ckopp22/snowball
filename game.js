@@ -2983,7 +2983,7 @@ function drawUpdateBanner() {
   // On a short canvas the bottom of the title screen holds the level bar, so tuck the banner under the top buttons instead
   const cy = state.mode === 'title' && view.h < CONFIG.H + 44 ? view.safeTop + 3 + btnH() + 8 + Math.ceil(btnH() / 2)
     : view.h - view.safeBottom - 4 - Math.ceil(btnH() / 2);
-  button('TAP TO UPDATE', CONFIG.W / 2, cy, 176, 1, () => location.reload(), COLORS.hatGreen);
+  button('TAP TO UPDATE', CONFIG.W / 2, cy, 164, 0.85, () => location.reload(), COLORS.hatGreen);
 }
 
 function drawTitle() {
