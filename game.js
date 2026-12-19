@@ -699,8 +699,7 @@ window.addEventListener('pointerup', e => {
   if (pendingLink) { const u = pendingLink; pendingLink = null; if (!window.open(u, '_blank')) location.href = u; }   // links open on release: browsers block pop-ups opened on press
   if (state.stick && e.pointerId === state.stick.id) { state.stick = null; sendAim(true); return; }
   if (!state.aiming || e.pointerId !== state.pointerId) return;
-  e.preventDefault();
-  updateAim(toCanvas(e));
+  e.preventDefault();                  // aim stays at the last move: the finger often slides a little as it lifts
   // Throw only if pull is long enough and the cooldown is over
   if (state.aimValid && state.cooldown <= 0 && state.gun <= 0) throwSnowball(net.localSlot);   // machine gun fires by itself
   endAim();
