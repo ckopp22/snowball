@@ -157,7 +157,7 @@ const CONFIG = {
   appUrl: 'https://ckopp22.github.io/snowball/',     // TODO before store release: the real public URL (used by Share)
   privacyUrl: 'https://ckopp22.github.io/snowball/privacy.html',   // TODO: real privacy policy page
   termsUrl: 'https://ckopp22.github.io/snowball/terms.html',       // TODO: real terms page
-  contactEmail: 'support@example.com',                // TODO: real support address
+  contactEmail: 'koppstudioapps@outlook.com',
   sfxVolume: 0.3,         // master volume (0-1); sounds are short and quiet on purpose
 };
 

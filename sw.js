@@ -1,5 +1,5 @@
 // Bump CACHE_VERSION whenever any game file changes so installed copies update.
-const CACHE_VERSION = 'snowball-v190';
+const CACHE_VERSION = 'snowball-v191';
 
 const FILES = [
   './',
